@@ -112,7 +112,7 @@
   }
   async function post(path, data) {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 180000);
+    const timeout = setTimeout(() => controller.abort(), 480000);
     let response;
     try {
       response = await fetch(API + path, {
@@ -120,7 +120,7 @@
         body:JSON.stringify(data), cache:"no-store", signal:controller.signal
       });
     } catch (error) {
-      if (error.name === "AbortError") throw new Error("El AMC superó el tiempo máximo de espera. Reduce el área o utiliza una escala de 100–1000 m.");
+      if (error.name === "AbortError") throw new Error("El AMC sigue procesándose después de 8 minutos. Prueba primero 500–1000 m y un área menor. Si persiste, revisa la cuota y el estado de Google Earth Engine; aumentar el tiempo del navegador no elimina restricciones de cómputo.");
       throw new Error("No se pudo conectar con el servicio AMC: " + error.message);
     } finally { clearTimeout(timeout); }
     const result = await response.json().catch(() => ({}));
