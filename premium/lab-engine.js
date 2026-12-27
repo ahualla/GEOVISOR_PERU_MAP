@@ -289,6 +289,18 @@
   }
   function downloadReportDataCSV(p,indicators,summary,series){
     const rows=[["seccion","variable","valor","unidad_o_nota"]];
+    // Metadatos de reproducibilidad del análisis, añadidos sin alterar los datos existentes.
+    rows.push(["parametros","sensor",p.sensor,"Misión satelital"]);
+    rows.push(["parametros","indice",p.index,"Variable analizada"]);
+    rows.push(["parametros","anio_inicial",p.start,"Año"]);
+    rows.push(["parametros","anio_final",p.end,"Año"]);
+    rows.push(["parametros","nubosidad_maxima",p.cloud,"Porcentaje; no aplica a Sentinel-1"]);
+    rows.push(["calidad","observaciones_validas",(series?.serie||[]).length,"Observaciones no imputadas"]);
+    rows.push(["calidad","observaciones_solicitadas",series?.observaciones_solicitadas??(series?.serie||[]).length,"Muestras solicitadas"]);
+    rows.push(["calidad","cobertura_temporal_pct",series?.cobertura_temporal_pct??"N/D","Porcentaje"]);
+    rows.push(["calidad","anios_omitidos",(series?.anos_omitidos||[]).map(x=>x.anio).join("; ")||"Ninguno","NoData; no se imputan"]);
+    rows.push(["calidad","indices_validos",summary?.valid_indices??"N/D","Cantidad"]);
+    rows.push(["calidad","indices_sin_dato",(summary?.indices_sin_dato||[]).join("; ")||"Ninguno","NoData"]);
     const add=(section,obj)=>Object.entries(obj||{}).forEach(([key,value])=>{
       if(value!==null&&value!==undefined&&typeof value!=="object")rows.push([section,key,value,""]);
     });
