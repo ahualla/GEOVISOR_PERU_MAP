@@ -165,8 +165,7 @@ body{display:flex;flex-direction:column;min-height:0}
 <button class="module module-wide" data-module="reports">▧ Reportes científicos y exportaciones<small>Informes técnicos, mapas y productos descargables</small></button>
 </div></div>
 <section class="panel" id="standardPanel"><h2 id="moduleTitle">Análisis multitemporal</h2><p id="moduleDescription">Configura el periodo de estudio, el sensor y la variable. El mapa principal permanece disponible a la derecha.</p>
-<div class="amc-editable-context" id="amcEditableContext">
-<div class="amc-context-edit-head"><strong>CONFIGURACIÓN SATELITAL DEL AMC</strong><span>Editable · independiente del panel principal</span></div>
+
 <div class="formgrid">
 <div class="field"><label for="amcSensorFamily">Familia satelital</label><select id="amcSensorFamily"><option value="landsat">Familia Landsat</option><option value="sentinel">Familia Sentinel</option></select></div>
 <div class="field"><label for="amcSensor">Sensor / misión</label><select id="amcSensor">
@@ -194,6 +193,8 @@ body{display:flex;flex-direction:column;min-height:0}
 <div class="hint" id="moduleHint">Delimita y consulta primero un área en el mapa. Después ejecuta el módulo; se generarán mapas temáticos y productos descargables según el análisis.</div>
 </section>
 <section class="panel amc-panel" id="amcPanel" hidden>
+<div class="amc-editable-context" id="amcEditableContext">
+<div class="amc-context-edit-head"><strong>CONFIGURACIÓN SATELITAL DEL AMC</strong><span>Editable · independiente del panel principal</span></div>
 <h2>Análisis multicriterio espacial (AMC)</h2>
 <p>Evalúa la aptitud y prioridad territorial sobre la misma área y el contexto del análisis primario del geovisor. Los criterios temáticos se combinan mediante WLC.</p>
 <div class="amc-base-context" id="amcBaseContext"><div class="amc-context-head"><span>CONTEXTO HEREDADO DEL ANÁLISIS PRIMARIO</span><b id="amcContextState">Pendiente de área</b></div><div class="amc-context-grid"><div><small>Sensor principal</small><strong id="amcBaseSensor">—</strong></div><div><small>Índice / variable</small><strong id="amcBaseIndex">—</strong></div><div><small>Periodo principal</small><strong id="amcBasePeriod">—</strong></div><div><small>Nubosidad máxima</small><strong id="amcBaseCloud">—</strong></div><div class="amc-context-wide"><small>Método primario</small><strong id="amcBaseMethod">—</strong></div><div class="amc-context-wide"><small>Área de estudio</small><strong id="amcBaseArea">—</strong></div></div><p class="amc-context-note">El AMC reutiliza la geometría consultada en el mapa. El año MapBiomas, los criterios y sus ponderaciones se configuran específicamente para este modelo.</p></div>
