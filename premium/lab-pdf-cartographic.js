@@ -27,7 +27,7 @@ const indexInfo={
 function geometryStats(g){
  if(!g)return {area:null,widthKm:null};
  const R=6371.0088,rings=[],points=[];
- const visit=x=>{if(!Array.isArray(x))return;if(x.length>=2&&typeof x[0]==="number"&&typeof x[1]==="number"){points.push(x);return;}x.forEach(visit);};
+ const visit=x=>{if(!Array.isArray(x))return;if(x.length&&Array.isArray(x[0])&&typeof x[0][0]==="number"){rings.push(x);x.forEach(p=>{if(Array.isArray(p)&&typeof p[0]==="number")points.push(p);});return;}if(x.length>=2&&typeof x[0]==="number"&&typeof x[1]==="number"){points.push(x);return;}x.forEach(visit);};
  visit(g.coordinates||g.geometry?.coordinates||[]);
  if(!points.length)return {area:null,widthKm:null};
  let total=0;
