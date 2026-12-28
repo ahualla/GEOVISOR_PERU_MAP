@@ -23,7 +23,7 @@ jobs:
         run: |
           python - <<'PY'
           import main
-          paths = {route.path for route in main.app.routes}
+          paths = set(main.app.openapi()["paths"])
           required = {"/amc/analizar", "/amc/descargar-geotiff", "/amc/descargar-pdf", "/calcular-indice-zona"}
           missing = required - paths
           assert not missing, f"Missing API routes: {sorted(missing)}"
