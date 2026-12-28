@@ -325,7 +325,7 @@
       Object.entries(preset).forEach(([key,weight])=>{const input=$("amc-w-"+key);if(input)input.value=weight;});
       const primaryReady=primaryContextReady();
       document.querySelectorAll("[data-amc-layer]").forEach(check=>{
-        check.checked=check.value==="primary"?primaryReady:(check.value==="hand"?value==="susceptibilidad_inundaciones":true);
+        check.checked=check.value==="primary"?(primaryReady&&value!=="susceptibilidad_inundaciones"):(check.value==="hand"?value==="susceptibilidad_inundaciones":true);
         const input=$("amc-w-"+check.value);
         if(input)input.disabled=check.value==="primary"?!primaryReady:!check.checked;
       });
