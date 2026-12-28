@@ -302,11 +302,13 @@ def _criteria(region, year, objective, selected, analisis_base=None, scale=30):
             base = clc.remap(flood_ids, flood_scores, 0).updateMask(clc.neq(0).And(clc.neq(27)))
         out["clc"] = _safe_layer(base, "aptitud_clc")
     if "protected" in selected:
-        pa = _sernanp_anp_collection(region).filterBounds(region)
-        pa_img = ee.Image.constant(0).byte().paint(pa, 1).clip(region)
         if objective == "susceptibilidad_inundaciones":
+            # La condición legal de protección no es un predictor hidrológico.
+            # Se neutraliza y se evita consultar el servicio externo SERNANP.
             value = ee.Image.constant(0.5).clip(region)
         else:
+            pa = _sernanp_anp_collection(region).filterBounds(region)
+            pa_img = ee.Image.constant(0).byte().paint(pa, 1).clip(region)
             value = pa_img if objective in ("conservacion", "riesgo_deforestacion", "conectividad_ecologica", "priorizacion_hidrica") else ee.Image.constant(1).subtract(pa_img)
         out["protected"] = _safe_layer(value, "areas_protegidas")
     if "urban" in selected:
