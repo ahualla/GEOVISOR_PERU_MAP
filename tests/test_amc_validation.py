@@ -1,6 +1,8 @@
 import sys
 from pathlib import Path
 
+# Keep the repository root importable in GitHub Actions and local pytest runs.
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from amc_api import DEFAULT_WEIGHTS, _normalise_objective, _normalise_weights
