@@ -143,7 +143,7 @@ def _sernanp_anp_collection(region):
     return ee.FeatureCollection(features)
 
 
-def _primary_index_layer(region, base, scale, objective=None)
+def _primary_index_layer(region, base, scale, objective=None):
     """Construye el criterio primario y normaliza robustamente AOI pequeños y extensos."""
     if not isinstance(base, dict):
         raise ValueError("El criterio primario requiere el contexto del análisis principal.")
