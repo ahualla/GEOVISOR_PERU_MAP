@@ -367,7 +367,7 @@ def obtener_paleta_y_rangos(indice_nombre):
 
 @app.get("/health")
 def health():
-    return {"service": "geoportal-nacional-peruano", "status": "ok", "gee_connected": GEE_CONECTADO, "gee_error": GEE_ERROR if not GEE_CONECTADO else None}
+    return {"service": "geovisor-peru-map-api", "status": "ok", "gee_connected": GEE_CONECTADO, "gee_error": GEE_ERROR if not GEE_CONECTADO else None}
 
 
 
