@@ -85,17 +85,13 @@
     a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
     setTimeout(()=>URL.revokeObjectURL(url),60000);
   }
-  async function downloadGeneralPDF(p,data,series){
-    const payload={indice:p.index,"año":p.start,anio_final:p.end,satelite:p.sensor,
-      departamento:"Área delimitada en el geovisor",provincia:"—",distrito:"—",
-      geometria:p.geometry,nubosidad_max:p.cloud,resultados:{final:data||{}},
-      serie_temporal:series?.serie||data?.serie||[],indicadores:{},indices:data?.indices||{}};
-    const response=await fetch(API+"/descargar-pdf",{method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify(payload),cache:"no-store"});
-    if(!response.ok){const d=await response.json().catch(()=>({}));throw new Error(d.detail||"No se pudo generar el informe PDF.");}
-    const blob=await response.blob(),url=URL.createObjectURL(blob),a=document.createElement("a");
-    a.href=url;a.download="INFORME_PREMIUM_"+p.index+"_"+p.start+"_"+p.end+".pdf";
-    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  async function downloadGeneralPDF(p,data,series,button){
+    const generator=window.GPLabCartographicPDF;
+    if(!generator?.generate) throw new Error("El generador cartográfico local no terminó de cargar. Recarga el laboratorio e inténtalo de nuevo.");
+    if(!button) throw new Error("No se encontró el botón de exportación del informe.");
+    // Generación desde el clic del usuario: permite abrir la vista de impresión del navegador.
+    // Evita llamar al endpoint PDF del servicio heredado, que pertenece a otro backend.
+    await generator.generate(button);
   }
   function addExportBar(p,kind,data,series){
     const host=$("premiumResults");
@@ -130,7 +126,7 @@
     bar?.querySelector('[data-export="pdf"]')?.addEventListener("click",async()=>{
       try{status("Construyendo informe cartográfico PDF…");
         if(kind==="clc") await downloadBlob("/clc-descargar-pdf",p,"INFORME_CLC_MAPBIOMAS_"+p.start+"_"+p.end+".pdf");
-        else await downloadGeneralPDF(p,data,series);
+        else await downloadGeneralPDF(p,data,series,bar.querySelector('[data-export="pdf"]'));
         status("Informe PDF descargado correctamente.");
       }catch(e){status(e.message,true);}
     });
@@ -314,22 +310,6 @@
     a.href=url;a.download="GEOVISOR_PERU_DATOS_"+p.index+"_"+p.start+"_"+p.end+".csv";
     document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
   }
-  async function downloadReport(p,indicators,summary,series){
-    const payload={
-      indice:p.index,"año":p.start,anio_final:p.end,satelite:p.sensor,
-      departamento:"Área delimitada en el geovisor",provincia:"No especificada",distrito:"No especificado",
-      geometria:p.geometry,nubosidad_max:p.cloud,
-      resultados:{final:{},indices:summary?.indices||{}},serie_temporal:series?.serie||[],
-      indicadores:indicators||{},indices:summary?.indices||{}
-    };
-    status("Preparando informe científico con indicadores, índices, serie y mapas…");
-    const response=await fetch(API+"/descargar-pdf",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),cache:"no-store"});
-    if(!response.ok){const d=await response.json().catch(()=>({}));throw new Error(d.detail||"No se pudo generar el PDF.");}
-    const blob=await response.blob(),url=URL.createObjectURL(blob),a=document.createElement("a");
-    a.href=url;a.download="GEOVISOR_PERU_REPORTE_CIENTIFICO_"+p.index+"_"+p.start+"_"+p.end+".pdf";
-    document.body.appendChild(a);a.click();a.remove();
-    setTimeout(()=>URL.revokeObjectURL(url),60000);
-  }
   async function run(module){
     if(module==="amc"){
       if(!window.GPAMC?.run){status("El módulo AMC no terminó de cargar. Recarga el laboratorio e inténtalo otra vez.",true);return;}
@@ -369,8 +349,7 @@
         const reportHost=$("premiumResults");
         reportHost?.insertAdjacentHTML("beforeend",'<div class="premium-export-bar" id="scientific-report-data"><strong>Paquete de datos del informe</strong><button type="button" class="btn" id="downloadReportCSV">Descargar tabla consolidada CSV</button><small>Incluye indicadores ambientales, índices espectrales, serie anual y años sin observación. Los valores ausentes permanecen como NoData.</small></div><div class="result-note"><strong>Control de calidad y trazabilidad</strong><p>El reporte identifica sensor, intervalo, filtro de nubosidad, fuentes de indicadores y muestras temporales disponibles. No se sustituyen observaciones faltantes por cero.</p><p>Años con datos: '+escape((series.serie||[]).length)+' · Años omitidos: '+escape((series.anos_omitidos||[]).length)+' · Intervalo de muestreo: '+escape(series.intervalo_muestreo||"N/D")+' año(s).</p></div>');
         $("downloadReportCSV")?.addEventListener("click",()=>downloadReportDataCSV(p,indicators,summary,series));
-        try{await downloadReport(p,indicators,summary,series);status("Indicadores calculados y PDF generado.");}
-        catch(reportError){status("Indicadores calculados, pero el PDF no se pudo generar: "+reportError.message,true);}
+        status("Indicadores calculados correctamente. Usa el botón «Informe técnico PDF» para generar el documento con los resultados visibles.");
         try{await addSpectralMapLayers(p);}catch(layerError){console.warn("Capas opcionales no disponibles:",layerError);}
         return;
       }else{
