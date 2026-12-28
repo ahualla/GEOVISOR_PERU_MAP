@@ -132,8 +132,14 @@ try:
         ee.Initialize(credentials, project='ee-tesistambopata1')
         GEE_CONECTADO = True
         print("✔ GEE conectado en producción.")
+    elif os.getenv("RENDER"):
+        # En Render no se intenta autenticación interactiva/ADC sin secreto.
+        # La API debe iniciar y responder health aunque falte configurar GEE_JSON.
+        GEE_ERROR = "GEE_JSON no está configurado en este servicio Render."
+        GEE_CONECTADO = False
+        print("⚠ GEE pendiente: configura GEE_JSON en las variables del servicio.")
     else:
-        ruta_json_local = "ee-tesistambopata1-ecf622e54bef.json" 
+        ruta_json_local = "ee-tesistambopata1-ecf622e54bef.json"
         if os.path.exists(ruta_json_local):
             credentials = ee.ServiceAccountCredentials.from_json_keyfile(ruta_json_local)
             ee.Initialize(credentials, project='ee-tesistambopata1')
