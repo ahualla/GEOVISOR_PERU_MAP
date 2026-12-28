@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  const API = "https://geovisor-uwu.onrender.com";
+  const API = "https://geovisor-peru-map-api.onrender.com";
   const $ = (id) => document.getElementById(id);
   const esc = (v) => String(v ?? "—").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const labels = {
@@ -10,7 +10,8 @@
     water:"Superficie de agua · JRC",
     deforestation:"Pérdida de vegetación · MapBiomas C4",
     slope:"Pendiente del terreno · SRTM",
-    primary:"Variable del análisis primario · sensor, índice y periodo del geovisor"
+    primary:"Variable del análisis primario · sensor, índice y periodo del geovisor",
+    hand:"Altura sobre la red de drenaje · MERIT Hydro"
   };
   function payload() {
     const frame = $("geovisor");
@@ -91,13 +92,16 @@
       "degradacion vegetal":"degradacion_vegetal",
       "degradacion de cobertura vegetal":"degradacion_vegetal",
       "presion antropica":"presion_antropica",
-      "presion antropica territorial":"presion_antropica"
+      "presion antropica territorial":"presion_antropica",
+      "susceptibilidad inundaciones":"susceptibilidad_inundaciones",
+      "susceptibilidad a inundaciones":"susceptibilidad_inundaciones",
+      "inundaciones":"susceptibilidad_inundaciones"
     };
     const objective = objectiveAliases[normalizedObjective];
     if (!objective) throw new Error("El objetivo AMC seleccionado no coincide con los nueve objetivos disponibles. Vuelve a seleccionarlo.");
     const year = Number($("amcYear")?.value);
     const scale = Number($("amcScale")?.value);
-    if (!["conservacion", "restauracion", "expansion_urbana", "riesgo_deforestacion", "conectividad_ecologica", "aptitud_agroforestal", "priorizacion_hidrica", "degradacion_vegetal", "presion_antropica"].includes(objective)) throw new Error("Selecciona un objetivo AMC válido.");
+    if (!["conservacion", "restauracion", "expansion_urbana", "riesgo_deforestacion", "conectividad_ecologica", "aptitud_agroforestal", "priorizacion_hidrica", "degradacion_vegetal", "presion_antropica", "susceptibilidad_inundaciones"].includes(objective)) throw new Error("Selecciona un objetivo AMC válido.");
     if (!Number.isInteger(year) || year < 1985 || year > 2025) throw new Error("El año MapBiomas debe estar entre 1985 y 2025.");
     if (![30,100,250,500,1000].includes(scale)) throw new Error("Selecciona una escala de cálculo admitida.");
     if (!Number.isFinite(base.nubosidad_max) && base.nubosidad_max !== null) throw new Error("La nubosidad del análisis primario no es válida.");
@@ -269,7 +273,8 @@
     aptitud_agroforestal:{clc:25,protected:10,urban:10,water:10,deforestation:10,slope:20,primary:15},
     priorizacion_hidrica:{clc:20,protected:15,urban:10,water:20,deforestation:10,slope:10,primary:15},
     degradacion_vegetal:{clc:15,protected:5,urban:10,water:5,deforestation:25,slope:10,primary:30},
-    presion_antropica:{clc:15,protected:5,urban:25,water:5,deforestation:25,slope:5,primary:20}
+    presion_antropica:{clc:15,protected:5,urban:25,water:5,deforestation:25,slope:5,primary:20},
+    susceptibilidad_inundaciones:{clc:15,protected:0,urban:10,water:20,deforestation:10,slope:15,primary:10,hand:20}
   };
   const objectiveHelp = {
     conservacion:"Favorece cobertura natural, protección legal y permanencia de ecosistemas. Prioridad relativa, no categoría legal.",
@@ -280,7 +285,8 @@
     aptitud_agroforestal:"Explora compatibilidad territorial con coberturas intervenidas, menor pendiente y exclusión relativa de áreas protegidas. No sustituye estudios de suelo, clima, tenencia ni evaluación agronómica.",
     priorizacion_hidrica:"Prioriza coberturas naturales y presencia de agua superficial para conservación de ambientes asociados al agua. No modela caudales, recarga, inundación ni calidad hídrica.",
     degradacion_vegetal:"Integra pérdida histórica MapBiomas y variable primaria del geovisor. Es una señal exploratoria; la interpretación depende del índice y su orientación.",
-    presion_antropica:"Combina huella urbana, pérdida de vegetación y cobertura intervenida. Representa presión relativa, no causalidad ni proyección futura."
+    presion_antropica:"Combina huella urbana, pérdida de vegetación y cobertura intervenida. Representa presión relativa, no causalidad ni proyección futura.",
+    susceptibilidad_inundaciones:"Integra HAND, pendiente, agua superficial, cobertura y exposición urbana. Es un índice exploratorio; no equivale a peligro oficial ni a pronóstico hidráulico."
   };
   function updateWeightSummary(){
     const checks=[...document.querySelectorAll("[data-amc-layer]")];
@@ -319,11 +325,15 @@
       Object.entries(preset).forEach(([key,weight])=>{const input=$("amc-w-"+key);if(input)input.value=weight;});
       const primaryReady=primaryContextReady();
       document.querySelectorAll("[data-amc-layer]").forEach(check=>{
-        check.checked=check.value==="primary"?primaryReady:true;
+        check.checked=check.value==="primary"?(primaryReady&&value!=="susceptibilidad_inundaciones"):(check.value==="hand"?value==="susceptibilidad_inundaciones":true);
+        check.disabled=check.value==="hand"&&value!=="susceptibilidad_inundaciones";
         const input=$("amc-w-"+check.value);
-        if(input)input.disabled=check.value==="primary"?!primaryReady:!check.checked;
+        if(input)input.disabled=check.disabled||(check.value==="primary"?!primaryReady:!check.checked);
       });
       updateWeightSummary();
+    } else {
+      const handCheck=document.querySelector('[data-amc-layer][value="hand"]');
+      if(handCheck){handCheck.disabled=value!=="susceptibilidad_inundaciones";if(handCheck.disabled){handCheck.checked=false;const input=$("amc-w-hand");if(input)input.disabled=true;}}
     }
     syncPrimaryAvailability();
   }

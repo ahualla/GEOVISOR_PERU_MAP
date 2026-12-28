@@ -140,7 +140,7 @@ const limitesSatelites = {
     "Sentinel 3": { min: 2016, max: 2026, def: 2024 }
 };
 
-const BASE_URL_API_REAL = "https://geovisor-uwu.onrender.com";
+const BASE_URL_API_REAL = "https://geovisor-peru-map-api.onrender.com";
 
 /*=========================================
     4. INICIALIZACIÓN
