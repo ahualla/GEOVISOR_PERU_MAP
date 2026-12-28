@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  const API = "https://geovisor-uwu.onrender.com";
+  const API = "https://geovisor-peru-map-api.onrender.com";
   const $ = (id) => document.getElementById(id);
   const status = (message, error=false) => {
     const el=$("status");
