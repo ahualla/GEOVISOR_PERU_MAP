@@ -1,0 +1,35 @@
+name: Validate GEOVISOR backend and AMC
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install backend dependencies
+        run: python -m pip install -r requirements.txt pytest
+      - name: Compile Python modules
+        run: python -m compileall -q main.py amc_api.py pdf_engine.py
+      - name: Run AMC validation tests
+        run: pytest -q
+      - name: Verify backend imports and required routes
+        run: |
+          python - <<'PY'
+          import main
+          paths = {route.path for route in main.app.routes}
+          required = {"/amc/analizar", "/amc/descargar-geotiff", "/amc/descargar-pdf", "/calcular-indice-zona"}
+          missing = required - paths
+          assert not missing, f"Missing API routes: {sorted(missing)}"
+          print(f"Backend import OK; {len(paths)} routes registered.")
+          PY
+      - name: Check AMC JavaScript syntax
+        run: node --check premium/amc-engine.js
