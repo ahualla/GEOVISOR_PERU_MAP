@@ -326,10 +326,14 @@
       const primaryReady=primaryContextReady();
       document.querySelectorAll("[data-amc-layer]").forEach(check=>{
         check.checked=check.value==="primary"?(primaryReady&&value!=="susceptibilidad_inundaciones"):(check.value==="hand"?value==="susceptibilidad_inundaciones":true);
+        check.disabled=check.value==="hand"&&value!=="susceptibilidad_inundaciones";
         const input=$("amc-w-"+check.value);
-        if(input)input.disabled=check.value==="primary"?!primaryReady:!check.checked;
+        if(input)input.disabled=check.disabled||(check.value==="primary"?!primaryReady:!check.checked);
       });
       updateWeightSummary();
+    } else {
+      const handCheck=document.querySelector('[data-amc-layer][value="hand"]');
+      if(handCheck){handCheck.disabled=value!=="susceptibilidad_inundaciones";if(handCheck.disabled){handCheck.checked=false;const input=$("amc-w-hand");if(input)input.disabled=true;}}
     }
     syncPrimaryAvailability();
   }
