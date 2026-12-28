@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  const API = "https://geovisor-uwu.onrender.com";
+  const API = "https://geovisor-peru-map-api.onrender.com";
   const $ = (id) => document.getElementById(id);
   const esc = (v) => String(v ?? "—").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const labels = {
